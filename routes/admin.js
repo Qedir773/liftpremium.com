@@ -103,7 +103,9 @@ r.post('/sifarisler/:id', (req, res) => { q('UPDATE orders SET status = ?, note 
 r.post('/sifarisler/:id/sil', (req, res) => { q('DELETE FROM orders WHERE id = ?').run(+req.params.id || 0); res.redirect(303, '/admin/sifarisler?ok=deleted'); });
 
 /* ---- media ---- */
-const TMP = path.join(DATA, 'tmp'); fs.rmSync(TMP, { recursive: true, force: true }); fs.mkdirSync(TMP, { recursive: true });
+const TMP = path.join(DATA, 'tmp'); fs.mkdirSync(TMP, { recursive: true });
+// Yalnız bir gündən köhnə yarımçıq yükləmələri təmizləyir, uploads qovluğuna toxunmur
+for (const f of fs.readdirSync(TMP)) { const p = path.join(TMP, f); try { if (Date.now() - fs.statSync(p).mtimeMs > 864e5) fs.rmSync(p, { force: true }); } catch { /* başqa proses artıq silib */ } }
 const up = multer({ dest: TMP, limits: { fileSize: 300 * 1024 * 1024, files: 30 } });
 const mediaRow = m => ({ id: m.id, kind: m.kind, url: m.url, thumb: m.thumb || m.url, name: m.name, w: m.w, h: m.h, size: m.size });
 export async function ingest(f) {

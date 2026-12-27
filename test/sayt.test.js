@@ -79,3 +79,23 @@ test('sayt require() ilə də açılır (Hostinger belə işə salır)', async (
   for (let i = 0; i < 80 && !st && p.exitCode === null; i++) { try { st = (await fetch('http://127.0.0.1:3198/')).status; } catch { await new Promise(r => setTimeout(r, 100)); } }
   if (p.exitCode === null) { p.kill(); await new Promise(r => p.once('exit', r)); } fs.rmSync(d, { recursive: true, force: true }); assert.equal(st, 200, out);
 });
+
+test('yüklənən şəkil məhsul silinəndə və sayt yenidən başlayanda qalır, yalnız paneldən silinir', async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'lift-s-')), V = 'http://127.0.0.1:3197'; let p, c = '';
+  const start = async () => { p = spawn(process.execPath, ['server.js'], { cwd: root, env: { ...process.env, DATA_DIR: d, PORT: 3197, NODE_ENV: '' }, stdio: 'ignore' }); for (let i = 0; i < 80; i++) { try { await fetch(V + '/robots.txt'); return; } catch { await new Promise(r => setTimeout(r, 100)); } } throw new Error('açılmadı'); };
+  const stop = async () => { if (p.exitCode === null && p.signalCode === null) { p.kill(); await new Promise(r => p.once('exit', r)); } };
+  const go = (u, b) => fetch(V + u, { method: 'POST', redirect: 'manual', headers: { cookie: c, origin: V, accept: 'application/json' }, body: b instanceof FormData ? b : new URLSearchParams(b) }), img = async u => (await fetch(V + u)).status;
+  try {
+    await start(); c = (await go('/admin/qurasdirma', { name: 'S', login: 'sinaq', pass: 'sinaq-sifre-1', pass2: 'sinaq-sifre-1' })).headers.get('set-cookie').split(';')[0];
+    const f = new FormData(); f.append('files', new Blob([await sharp({ create: { width: 90, height: 60, channels: 3, background: '#a80' } }).jpeg().toBuffer()]), 'a.jpg'); const m = (await (await go('/admin/media', f)).json()).files[0];
+    const id = (await go('/admin/c/lift/yeni', { 'title[az]': 'Şəkilli lift', images: m.url, published: 'on' })).headers.get('location').match(/(\d+)\?/)[1];
+    await go('/admin/c/lift/' + id + '/sil', {}); await go('/admin/numuneler/sil', {}); assert.equal(await img(m.url), 200); assert.equal(await img(m.thumb), 200);
+    await stop(); await start(); assert.equal(await img(m.url), 200); assert.equal(await img(m.thumb), 200);
+    const list = await (await fetch(V + '/admin/media.json', { headers: { cookie: c, accept: 'application/json' } })).json(); assert.ok(list.some(x => x.url === m.url));
+    assert.equal((await go('/admin/media/' + m.id + '/sil', {})).status, 200); await new Promise(r => setTimeout(r, 100)); assert.equal(await img(m.url), 404);
+  } finally { await stop(); fs.rmSync(d, { recursive: true, force: true }); }
+});
+test('məlumat qovluğu Hostinger-in silinən hbuilds qovluğuna düşmür', async () => {
+  process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'lift-d-')); const { dataDir, db } = await import('../lib/db.js'), n = x => x.replaceAll('\\', '/').replace(/^[A-Za-z]:/, ''), R = '/home/u1/domains/x.com/hbuilds/versions/9/nodejs';
+  assert.equal(n(dataDir(R, '')), '/home/u1/lift-data'); assert.equal(n(dataDir(R, '/home/u1/lift-data')), '/home/u1/lift-data'); assert.equal(n(dataDir('/srv/sayt', '')), '/srv/sayt/data'); db.close(); fs.rmSync(process.env.DATA_DIR, { recursive: true, force: true });
+});
