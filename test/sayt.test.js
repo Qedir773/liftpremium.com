@@ -1,14 +1,15 @@
 // İşə salmaq: npm test   (müvəqqəti baza ilə işləyir, real məlumatlara toxunmur)
-import test from 'node:test'; import net from 'node:net'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn } from 'node:child_process'; import sharp from 'sharp';
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lift-')), P = 3199, U = `http://127.0.0.1:${P}`, root = path.resolve(import.meta.dirname, '..'); let srv, cookie = '', log = '';
+import test from 'node:test'; import net from 'node:net'; import http from 'node:http'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn } from 'node:child_process'; import sharp from 'sharp';
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lift-')), P = 3199, U = `http://127.0.0.1:${P}`, root = path.resolve(import.meta.dirname, '..'); let srv, cookie = '', log = '', waReply; const waGot = [];
+const wa = http.createServer((q, r) => { let b = ''; q.on('data', d => b += d); q.on('end', () => { waGot.push({ url: q.url, auth: q.headers.authorization, body: JSON.parse(b) }); r.writeHead(waReply ? 400 : 200, { 'content-type': 'application/json' }); r.end(JSON.stringify(waReply || { messages: [{ id: 'wamid.1' }] })); }); });
 const get = (p, h = {}) => fetch(U + p, { redirect: 'manual', headers: { cookie, ...h } });
 const post = (p, b, h = {}) => fetch(U + p, { method: 'POST', redirect: 'manual', headers: { cookie, origin: U, ...h }, body: b instanceof FormData ? b : new URLSearchParams(b) });
 const J = { accept: 'application/json' }, order = { name: 'Sınaq Müştəri', phone: '050 123 45 67', kind: 'part', channel: 'whatsapp' };
 const login = r => { cookie = r.headers.get('set-cookie').split(';')[0]; };
 const settings = { brand: 'PREMİUM R.E', company: '“PREMİUM R.E” MMC', whatsapp: '050 000 00 00', email: 'test@example.com', 'langs[0]': 'ru', 'langs[1]': 'en', accent: '#d6aa5c' };
 
-test.before(async () => { srv = spawn(process.execPath, ['server.js'], { cwd: root, env: { ...process.env, DATA_DIR: dir, PORT: P, NODE_ENV: '' } }); srv.stdout.on('data', d => log += d); srv.stderr.on('data', d => log += d); for (let i = 0; i < 80; i++) { try { await fetch(U + '/robots.txt'); return; } catch { await new Promise(r => setTimeout(r, 100)); } } throw new Error('Server açılmadı: ' + log); });
-test.after(async () => { srv.kill(); await new Promise(r => srv.once('exit', r)); fs.rmSync(dir, { recursive: true, force: true }); });
+test.before(async () => { await new Promise(r => wa.listen(0, '127.0.0.1', r)); srv = spawn(process.execPath, ['server.js'], { cwd: root, env: { ...process.env, DATA_DIR: dir, PORT: P, NODE_ENV: '', WA_API: `http://127.0.0.1:${wa.address().port}` } }); srv.stdout.on('data', d => log += d); srv.stderr.on('data', d => log += d); for (let i = 0; i < 80; i++) { try { await fetch(U + '/robots.txt'); return; } catch { await new Promise(r => setTimeout(r, 100)); } } throw new Error('Server açılmadı: ' + log); });
+test.after(async () => { wa.closeAllConnections(); wa.close(); srv.kill(); await new Promise(r => srv.once('exit', r)); fs.rmSync(dir, { recursive: true, force: true }); });
 
 test('bütün səhifələr üç dildə açılır', async () => {
   const xml = await (await get('/sitemap.xml')).text(), l = [...xml.matchAll(/<loc>http:\/\/[^/]+([^<]*)<\/loc>/g)].map(m => m[1] || '/'); assert.ok(l.length > 50);
@@ -67,6 +68,25 @@ test('yeni sifariş haqqında mail SMTP ilə gedir, server cavab verməsə sifar
   const j = await (await post('/sifaris', { ...order, channel: 'mail', email: 'musteri@example.com' }, J)).json(); assert.equal(j.link, undefined); for (let i = 0; i < 40 && !mail.includes('\r\n.\r\n'); i++) await new Promise(r => setTimeout(r, 50));
   assert.match(mail, /To: sifaris@example\.com/i); assert.match(mail, /Reply-To: musteri@example\.com/i); assert.equal((await post('/admin/mail-sinaq', {})).status, 303); await new Promise(r => smtp.close(r));
   const k = await (await post('/sifaris', { ...order, channel: 'mail' }, J)).json(); assert.equal(k.ok, true); await new Promise(r => setTimeout(r, 400)); assert.match(await (await get('/admin/sifarisler/' + k.id)).text(), /Mail bildirişi göndərilmədi/); log = ''; await post('/admin/parametrler', settings);
+});
+test('yeni sifariş haqqında WhatsApp mesajı gedir, xəta olsa sifariş itmir, token görünmür', async () => {
+  const until = async f => { for (let i = 0; i < 60; i++) { if (await f()) return true; await new Promise(r => setTimeout(r, 50)); } return false; };
+  // Əvvəlki testlərdə WhatsApp qoşulmamışdı, ona görə heç nə getməməlidir
+  assert.equal(waGot.length, 0); assert.equal((await post('/admin/whatsapp-sinaq', {})).status, 422);
+  const W = { ...settings, 'wa[phone_id]': '106540352242922', 'wa[token]': 'EAAGizli123', 'wa[to]': '055 111 22 33' }; assert.equal((await post('/admin/parametrler', { ...W, 'wa[phone_id]': '../../x' })).status, 422); assert.equal((await post('/admin/parametrler', W)).status, 303);
+  const page = await (await get('/admin/parametrler')).text(); assert.doesNotMatch(page, /EAAGizli123/); assert.match(page, /106540352242922/); assert.equal((await post('/admin/parametrler', { ...W, 'wa[token]': '' })).status, 303);
+  const j = await (await post('/sifaris', { ...order, items: JSON.stringify([{ id: 5, qty: 2 }]), message: 'Salam\n\n   sətir\t' + 'ə'.repeat(900) }, J)).json(); assert.equal(j.ok, true); assert.ok(await until(() => waGot.length === 1));
+  const g = waGot[0], p = g.body.template.components[0].parameters.map(x => x.text); assert.equal(g.url, '/106540352242922/messages'); assert.equal(g.auth, 'Bearer EAAGizli123'); assert.equal(g.body.to, '994551112233'); assert.deepEqual([g.body.template.name, g.body.template.language.code], ['yeni_sifaris', 'az']);
+  assert.equal(p.length, 4); assert.deepEqual(p.slice(0, 3), [String(j.id), 'Sınaq Müştəri', '050 123 45 67']); assert.match(p[3], /× 2.*Mesaj: Salam sətir/); assert.ok([...p[3]].length <= 600); for (const x of p) assert.doesNotMatch(x, /[\n\t]| {2}|undefined/);
+  assert.equal((await post('/admin/whatsapp-sinaq', {})).headers.get('location'), '/admin/parametrler?ok=wa');
+  waReply = { error: { code: 190, message: 'expired' } }; const e = await post('/admin/whatsapp-sinaq', {}); assert.equal(e.status, 502); assert.match(await e.text(), /vaxtı bitib/);
+  const kr = await post('/sifaris', order, J), k = await kr.json(); assert.equal(kr.status, 200); assert.ok(await until(async () => /WhatsApp bildirişi göndərilmədi/.test(await (await get('/admin/sifarisler/' + k.id)).text()))); assert.doesNotMatch(log, /EAAGizli123/);
+  waReply = null; log = ''; await post('/admin/parametrler', settings);
+});
+test('köhnə bazaya WhatsApp sütunu əlavə olunur, sifarişlər qalır', async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'lift-m-')), { DatabaseSync } = await import('node:sqlite'), run = () => new Promise(r => spawn(process.execPath, ['--input-type=module', '-e', "const m = await import('./lib/db.js'); m.db.close()"], { cwd: root, env: { ...process.env, DATA_DIR: d } }).once('exit', r));
+  assert.equal(await run(), 0); let b = new DatabaseSync(path.join(d, 'sayt.db')); b.exec("ALTER TABLE orders DROP COLUMN wa_state; INSERT INTO orders(name, phone, kind, channel) VALUES('Köhnə', '1', 'lift', 'site')"); b.close();
+  assert.equal(await run(), 0); assert.equal(await run(), 0); b = new DatabaseSync(path.join(d, 'sayt.db')); assert.deepEqual({ ...b.prepare('SELECT name, wa_state FROM orders').get() }, { name: 'Köhnə', wa_state: null }); b.close(); fs.rmSync(d, { recursive: true, force: true });
 });
 test('admin: redaktor parametrlərə girə bilmir, çıxışdan sonra sessiya bağlanır', async () => {
   await post('/admin/istifadeciler', { name: 'Redaktor', login: 'redaktor', pass: 'sinaq-sifre-2', role: 'editor' }); const old = cookie; login(await post('/admin/giris', { login: 'redaktor', pass: 'sinaq-sifre-2' })); assert.equal((await get('/admin/c/lift')).status, 200); for (const p of ['parametrler', 'istifadeciler', 'nusxe']) assert.equal((await get('/admin/' + p)).status, 403, p); assert.equal((await post('/admin/parametrler', settings)).status, 403);
