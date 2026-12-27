@@ -1,0 +1,4 @@
+<%- include('_head') %><%- include('_title', { h: t('support.title'), intro: t('support.intro'), bg: ph('t_support') }) %>
+<% if (s.emergency) { %><section class="alarm"><div class="wrap"><div><h2><%= t('support.emergency') %></h2><p><%= t('support.emergency_text') %></p></div><a class="btn" href="tel:+<%= digits(s.emergency) %>"><%- ic('phone') %><%= s.emergency %></a></div></section><% } %>
+<section class="wrap sec"><div class="svc"><% list.forEach(x => { %><article><%- ic(x.icon) %><div><h2><%= L(x.title) %></h2><p><%= L(x.summary) %></p><%- rich(L(x.body)) %></div></article><% }) %></div></section>
+<section class="soft"><div class="wrap sec duo form"><div><h2><%= t('support.request') %></h2><p><%= t('home.order_text') %></p><%- include('_ways') %></div><%- include('_form') %></div></section><%- include('_foot') %>

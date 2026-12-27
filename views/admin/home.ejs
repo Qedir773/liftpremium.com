@@ -1,0 +1,4 @@
+<%- include('_head', { h: 'Əsas səhifə' }) %><h1>Salam, <%= me.name %></h1>
+<div class="stats"><a href="/admin/sifarisler?status=new"><b><%= fresh %></b>yeni sifariş</a><a href="/admin/sifarisler"><b><%= month %></b>son 30 gündə</a><% counts.forEach(([t, n]) => { %><a href="/admin/c/<%= t %>"><b><%= n %></b><%= TYPES[t].t %></a><% }) %></div>
+<% if (todo.length) { %><section class="box"><h2>Sayt tam hazır olsun deyə</h2><ul class="todo"><% todo.forEach(x => { %><li><a href="<%= x[2] %>"><%= x[1] %></a></li><% }) %></ul><% if (samples && me.role === 'admin') { %><form method="post" action="/admin/numuneler/sil" data-confirm="<%= samples %> nümunə silinəcək: liftlər, hissələr və işlər. Bu geri qaytarılmır. Silinsin?"><button class="b d">Qalan <%= samples %> nümunəni sil</button></form><% } %></section><% } %>
+<section class="box"><h2>Son sifarişlər</h2><%- include('_orders', { rows: last }) %></section><%- include('_foot') %>

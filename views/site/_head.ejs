@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= page.includes(s.brand) ? page : page + ' | ' + s.brand %></title>
+<% if (desc) { %><meta name="description" content="<%= desc %>"><% } %>
+<% if (noindex) { %><meta name="robots" content="noindex"><% } else { %><link rel="canonical" href="<%= origin + url(path) %>"><% s.langs.forEach(l => { %><link rel="alternate" hreflang="<%= l %>" href="<%= origin + url(path, l) %>"><% }) } %>
+<meta property="og:title" content="<%= page %>"><meta property="og:description" content="<%= desc %>"><meta property="og:image" content="<%= origin + image %>"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0c0a"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/montserrat/files/montserrat-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css"><link rel="stylesheet" href="/css/site.css">
+<% if (/^#[0-9a-f]{6}$/i.test(s.accent)) { %><style nonce="<%= nonce %>">:root{--ac:<%= s.accent %>}</style><% } %>
+<script type="importmap" nonce="<%= nonce %>">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three-addons/"}}</script>
+<script type="application/ld+json" nonce="<%= nonce %>"><%- ld({ '@context': 'https://schema.org', '@type': 'Organization', name: s.company.replace(/[“”]/g, ''), url: origin, telephone: s.phone || undefined, email: s.email || undefined, address: L(s.address) || undefined, sameAs: ['instagram', 'facebook', 'tiktok', 'youtube', 'linkedin'].map(k => safeUrl(s[k])).filter(Boolean) }) %></script>
+</head>
+<body class="<%= type === 'home' ? 'is-home' : '' %>">
+<a class="skip" href="#main"><%= t('ui.skip') %></a>
+<% const nav = [['/', 'nav.home'], ['/haqqimizda', 'nav.about'], ['/liftler', 'nav.lifts'], ['/ehtiyat-hisseleri', 'nav.parts'], ['/texniki-destek', 'nav.support'], ['/gorulen-isler', 'nav.works'], ['/elaqe', 'nav.contact']]; const soc = ['instagram', 'facebook', 'tiktok', 'youtube', 'linkedin'].filter(k => safeUrl(s[k])); const on = p => p === '/' ? path === '/' : path.startsWith(p); %>
+<aside class="side"><span><%= t('home.side') %></span><div>
+<% soc.forEach(k => { %><a href="<%= s[k] %>" target="_blank" rel="noopener" aria-label="<%= k %>"><%- ic(k) %></a><% }) %>
+<% if (s.whatsapp) { %><a href="<%= wa() %>" target="_blank" rel="noopener" aria-label="WhatsApp"><%- ic('wa') %></a><% } %><% if (s.email) { %><a href="mailto:<%= s.email %>" aria-label="Mail"><%- ic('mail') %></a><% } %></div></aside>
+<header class="top"><a class="home" href="<%= url('/') %>" aria-label="<%= s.brand %>"><%- logo %></a>
+<nav class="nav" aria-label="<%= t('ui.menu') %>"><% nav.forEach(([p, k]) => { %><a href="<%= url(p) %>"<%- on(p) ? ' aria-current="page"' : '' %>><%= t(k) %></a><% }) %></nav>
+<div class="tools"><% if (s.phone) { %><a class="tel" href="tel:+<%= digits(s.phone) %>" aria-label="<%= s.phone %>"><%- ic('phone') %></a><% } %>
+<a class="cart" href="<%= url('/sifaris') %>" aria-label="<%= t('nav.order') %>"><%- ic('list') %><b id="cartn" hidden>0</b></a>
+<% if (s.langs.length > 1) { %><span class="langs"><% s.langs.forEach(l => { %><a href="<%= url(path, l) %>" hreflang="<%= l %>" lang="<%= l %>"<%- l === lang ? ' aria-current="true"' : '' %>><%= l.toUpperCase() %></a><% }) %></span><% } %>
+<button class="burger" type="button" id="burger" aria-label="<%= t('ui.menu') %>" aria-expanded="false" aria-controls="menu"><%- ic('menu') %></button></div></header>
+<dialog id="menu" class="menu" aria-label="<%= t('ui.menu') %>"><button type="button" data-close aria-label="<%= t('ui.close') %>"><%- ic('x') %></button><nav><% nav.forEach(([p, k]) => { %><a href="<%= url(p) %>"<%- on(p) ? ' aria-current="page"' : '' %>><%= t(k) %></a><% }) %><a href="<%= url('/kabine') %>"><%= t('nav.cabin') %></a></nav>
+<div><% if (s.phone) { %><a class="btn" href="tel:+<%= digits(s.phone) %>"><%- ic('phone') %><%= s.phone %></a><% } %><% soc.forEach(k => { %><a class="so" href="<%= s[k] %>" target="_blank" rel="noopener" aria-label="<%= k %>"><%- ic(k) %></a><% }) %></div></dialog>
+<main id="main">

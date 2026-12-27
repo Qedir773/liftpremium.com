@@ -1,0 +1,1 @@
+<div class="g4"><% Object.entries(OPTIONS).forEach(([k, o]) => { %><label><span><%= cab(k) %></span><select name="cabin[<%= k %>]"><% o.forEach(x => { %><option value="<%= x %>"<%- (v || s.cabin)[k] === x ? ' selected' : '' %>><%= cab(x) %></option><% }) %></select></label><% }) %></div>

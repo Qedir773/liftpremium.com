@@ -1,0 +1,4 @@
+<%- include('_head') %><%- include('_title', { h: t('parts.title'), intro: t('parts.intro'), bg: ph('t_parts') }) %>
+<section class="wrap sec" id="parts"><div class="filter"><label><span class="vh"><%= t('parts.search') %></span><input type="search" id="find" placeholder="<%= t('parts.search') %>"></label><div class="pills"><label><input type="radio" name="cat" value="" checked><span><%= t('parts.all') %></span></label><% cats.filter(c => list.some(p => p.category_id === c.id)).forEach(c => { %><label><input type="radio" name="cat" value="<%= c.id %>"><span><%= L(c.name) %></span></label><% }) %></div></div>
+<div class="pgrid"><% list.forEach(p => { %><%- include('_part', { p }) %><% }) %></div><p id="none" class="none" role="status"<%- list.length ? ' hidden' : '' %>><%= t('parts.none') %></p>
+<p class="tocart"><a class="btn" href="<%= url('/sifaris') %>?nov=part"><%- ic('list') %><%= t('order.title') %></a></p></section><%- include('_foot') %>

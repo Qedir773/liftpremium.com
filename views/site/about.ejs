@@ -1,0 +1,2 @@
+<%- include('_head') %><%- include('_title', { h: t('about.title'), bg: ph('t_about') }) %>
+<section class="wrap sec duo"><div class="prose big"><h2><%= s.company %></h2><%- rich(t('about.text')) %><p><a class="btn" href="<%= url('/gorulen-isler') %>"><%= t('nav.works') %></a></p></div><div class="stack2"><%- pic(ph('about1'), '', { sizes: '(max-width:900px) 100vw, 45vw' }) %><%- pic(ph('about2'), '', { sizes: '(max-width:900px) 100vw, 45vw' }) %></div></section><%- include('_foot') %>

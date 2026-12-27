@@ -1,0 +1,2 @@
+<%- include('_head') %><%- include('_title', { h: t('works.title'), intro: t('works.intro'), bg: ph('t_works') }) %>
+<section class="wrap sec"><% if (list.length) { %><div class="wall"><% list.forEach(w => { %><%- include('_work', { w }) %><% }) %></div><% } else { %><p class="none"><%= t('works.none') %></p><% } %></section><%- include('_foot') %>

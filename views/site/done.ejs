@@ -1,0 +1,1 @@
+<%- include('_head') %><section class="wrap sec narrow done"><h1><%= d.title %></h1><p class="lead"><%= d.text %></p><% if (d.link) { %><p><a class="btn" href="<%= d.link %>"><%= d.label %></a></p><% } %><p><a href="<%= url('/') %>"><%= t('nav.home') %></a></p></section><%- include('_foot') %>

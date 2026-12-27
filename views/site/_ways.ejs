@@ -1,0 +1,1 @@
+<ul class="ways"><% if (s.phone) { %><li><%- ic('phone') %><a href="tel:+<%= digits(s.phone) %>"><%= s.phone %></a></li><% } %><% if (s.whatsapp) { %><li><%- ic('wa') %><a href="<%= wa() %>" target="_blank" rel="noopener">WhatsApp</a></li><% } %><% if (s.email) { %><li><%- ic('mail') %><a href="mailto:<%= s.email %>"><%= s.email %></a></li><% } %></ul>

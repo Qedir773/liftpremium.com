@@ -1,0 +1,9 @@
+</main>
+<footer class="foot"><div class="wrap"><div><a href="<%= url('/') %>" aria-label="<%= s.brand %>"><%- logo %></a><p class="made"><%= t('home.made') %></p></div>
+<nav aria-label="<%= t('ui.menu') %> 2"><% [['/liftler', 'nav.lifts'], ['/kabine', 'nav.cabin'], ['/ehtiyat-hisseleri', 'nav.parts'], ['/texniki-destek', 'nav.support'], ['/gorulen-isler', 'nav.works'], ['/haqqimizda', 'nav.about'], ['/elaqe', 'nav.contact']].forEach(([p, k]) => { %><a href="<%= url(p) %>"><%= t(k) %></a><% }) %></nav>
+<address><% if (s.phone) { %><a href="tel:+<%= digits(s.phone) %>"><%= s.phone %></a><% } %><% if (s.email) { %><a href="mailto:<%= s.email %>"><%= s.email %></a><% } %><% if (L(s.address)) { %><span><%= L(s.address) %></span><% } %><% if (L(s.hours)) { %><span><%= L(s.hours) %></span><% } %></address></div>
+<p class="wrap copy">© <%= new Date().getFullYear() %> <%= s.company %>. <%= t('ui.rights') %></p></footer>
+<div class="float"><% if (s.whatsapp) { %><a class="wa" href="<%= wa() %>" target="_blank" rel="noopener" aria-label="WhatsApp"><%- ic('wa') %></a><% } %><a href="<%= url('/sifaris') %>" aria-label="<%= t('ui.order') %>"><%- ic('mail') %></a></div>
+<dialog id="lb" class="lb"><button type="button" data-close aria-label="<%= t('ui.close') %>"><%- ic('x') %></button><button type="button" data-step="-1" aria-label="←"><%- ic('prev') %></button><img alt=""><button type="button" data-step="1" aria-label="→"><%- ic('next') %></button></dialog>
+<script type="module" src="/js/site.js"></script>
+</body></html>

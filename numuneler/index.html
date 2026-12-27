@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="az"><head><meta charset="utf-8"><title>PREMİUM R.E nümunələri</title>
+<meta name="claude:search" content="Lift şirkəti üçün seçim səhifəsi: teksturalı 3D lift kabinəsi, səkkiz loqo variantı, iki ana səhifə dizaynı və admin panel görünüşü. İstifadəçi material, loqo və dizayn seçib nəticəni kopyalayır. Qara və qızılı üslub, 3D konfiqurator, sayt maketi.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&family=Montserrat:wght@300;500;600;700&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0c0a;--pan:#181613;--line:#3a3428;--ink:#f5f0e6;--mut:#b9b09f;--ac:#d6aa5c;--on:#1a1307}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}h2{font-size:clamp(28px,4vw,44px)}p{margin:.6em 0 0;max-width:66ch;color:var(--mut)}
+button{font:500 15px/1.2 Inter,sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:3px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--ac)}button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.band{padding:clamp(48px,7vw,96px) max(16px,calc((100vw - 1240px)/2),4vw)}
+#stage{position:relative;height:min(82vh,860px);min-height:480px;background:#0a0908}#gl{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#top{position:absolute;left:max(16px,4vw);top:clamp(18px,3vw,36px);right:16px;pointer-events:none}#top h1{font-size:clamp(22px,2.6vw,36px);max-width:12em;text-shadow:0 1px 14px #000}
+#cam{position:absolute;left:max(16px,4vw);right:16px;bottom:18px;display:flex;flex-wrap:wrap;gap:8px}#cam button{background:#0d0c0ad9}#cam button[aria-pressed=true]{background:var(--ac)}
+#load{position:absolute;inset:0;display:grid;place-content:center;gap:14px;text-align:center;background:#0a0908}#load i{display:block;width:240px;height:3px;background:var(--line)}#load b{display:block;height:3px;width:0;background:var(--ac)}
+#opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:22px 32px;padding-block:26px 34px;background:var(--pan)}#opts h3{font-size:15px;margin-bottom:10px}.set{display:flex;flex-wrap:wrap;gap:8px}
+.sw{display:flex;align-items:center;gap:9px}.sw i{width:22px;height:22px;border-radius:50%;border:1px solid #0006}
+#logos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px;margin-top:28px}
+.lc{padding:0;overflow:hidden;display:block;width:100%;text-align:left}.lc>span{display:grid;place-items:center;height:128px;padding:10px;background:#0b0a09;color:#f5f0e6;--ac:#d6aa5c}.lc>span+span{height:84px;background:#fff;color:#15130f;--ac:#a87a2b;font-size:.72em}.lc em{font-style:normal;display:block;padding:12px 14px}
+.lg{display:inline-flex;align-items:center;gap:.62em;font-size:1.35em;line-height:1;white-space:nowrap}.lg svg{width:2.5em;height:2.5em;flex:none}.lg div{display:grid;gap:.32em}.lg b{font-weight:600;letter-spacing:.1em}.lg small{font-size:.58em;letter-spacing:.26em;color:var(--ac);font-weight:600}.lg.v{flex-direction:column;gap:.4em}.lg.v div{justify-items:center}
+.up{position:relative;display:inline-block}.up::before{content:"";position:absolute;left:calc(50% - .05em);transform:translateX(-50%);top:-.2em;border:.17em solid transparent;border-bottom:.24em solid var(--ac);border-top:0}
+.dv{margin-top:44px}.dv header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}.dv h3{font-size:22px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:22px;align-items:start}.fr{container-type:inline-size;border:1px solid var(--line);border-radius:8px;overflow:hidden}.fr.p{border:7px solid #2b2822;border-radius:30px}
+.win{height:640px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#7a6841 transparent}.win:focus-visible{outline-offset:-3px}
+@media(max-width:900px){.pair{grid-template-columns:minmax(0,1fr)}.fr.p{width:min(100%,300px);margin-inline:auto}.fr:not(.p) .win{height:auto;max-height:520px}}
+/* sayt maketi */
+.site{font-size:1.18cqw;line-height:1.5;background:var(--b);color:var(--t);position:relative;--ac:#d6aa5c}.p .site{font-size:4.4cqw}
+.s1{--b:#0d0c0a;--c:#181613;--t:#f5f0e6;--m:#b9b09f;--l:#3a3428;--hb:#0d0c0a;--ht:#f5f0e6}.s2{--b:#fff;--c:#f6f3ee;--t:#17140f;--m:#5f584c;--l:#e2dbcd;--hb:#fff;--ht:#17140f;--g:#8d6420}
+.site *{font-size:inherit}.site h4,.site h5{font:600 1em/1.15 Montserrat,sans-serif;margin:0}.site p{margin:0;color:var(--m)}
+.s2 .hd .lg,.s2 .ft .x{--ac:#a87a2b}
+.sg{display:grid;grid-template-columns:4.2em minmax(0,1fr)}.p .sg{display:block}
+.st{border-right:1px solid var(--l);background:var(--hb);color:var(--ht);position:relative}.st div{position:sticky;top:0;height:44em;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:3em 0}.st span{writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.14em;font-size:.95em}.st svg{width:1.4em;display:block;margin-top:1.1em}.p .st{display:none}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:2em;padding:1em 2em;background:var(--hb);color:var(--ht);position:sticky;top:0;z-index:3;border-bottom:1px solid var(--l)}.hd nav{display:flex;gap:1.7em;font-weight:500}.hd .lg{font-size:1.05em}.hd .ln b{color:var(--g,var(--ac))}.p .hd{padding:.8em 1em}.p .hd nav,.p .hd .ln{display:none}.hd .mn{display:none}.p .hd .mn{display:block;width:1.7em}
+.he{position:relative;height:40em;background:#0a0908 center/cover;color:#fff}.he::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0a0908e6,#0a090866 48%,#0a090800 70%)}
+.he .tx{position:absolute;left:4em;top:7em;width:35em}.he h4{font-size:4.5em}.he p{color:#eee4d2;font-size:1.35em;margin:1em 0 1.5em}.he p b{color:#e7c17a;font-weight:600}
+.he .dr{position:absolute;left:1.6em;top:3em;bottom:3em;width:17em;border:.55em solid var(--ac);border-right-width:.55em;clip-path:polygon(0 0,100% 0,100% 22%,97% 22%,97% 78%,100% 78%,100% 100%,0 100%);opacity:.95}
+.bt{display:inline-block;background:var(--ac);color:#1a1307;font-weight:600;padding:.8em 1.4em;border-radius:.2em}.bt.o{background:none;color:#fff;box-shadow:inset 0 0 0 1px #fff9;margin-left:.6em}
+.th{position:absolute;right:0;bottom:0;background:var(--hb);padding:.8em;display:flex;gap:.7em}.th i{width:6.6em;height:6em;background:#222 center/cover;display:block}.th i:first-child{box-shadow:0 0 0 .3em var(--ac)}
+.p .he{height:31em}.p .he::before{background:linear-gradient(0deg,#0a0908f2 12%,#0a090800 75%)}.p .he .tx{left:1.2em;right:1.2em;width:auto;top:auto;bottom:1.6em}.p .he h4{font-size:2.3em}.p .he p{font-size:1em;margin:.6em 0 1em}.p .dr,.p .th{display:none}
+.sc{padding:4.5em 4em}.p .sc{padding:2.4em 1.1em}.sc>h4{font-size:2.5em;margin-bottom:1em}.p .sc>h4{font-size:1.6em}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6em}.p .g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:.8em}
+.ca{background:var(--c);position:relative}.ca>i{display:block;aspect-ratio:1.25;background:#222 center/cover}.ca>div{padding:1.1em 4.2em 1.1em 1.1em;min-height:4.2em;display:flex;align-items:center}.ca u{position:absolute;right:0;bottom:0;width:3.1em;height:3.1em;background:var(--ac)}.ca u::before,.ca u::after{content:"";position:absolute;inset:48% 28%;background:#1a1307}.ca u::after{transform:rotate(90deg)}.p .ca>div{padding:.8em 3.2em .8em .7em}.p .ca u{width:2.5em;height:2.5em}
+.pr>div{display:block;padding:1.1em}.pr small{display:block;color:var(--m);margin:.3em 0 .9em}.pr .bt{padding:.6em 1em}.p .pr>div{padding:.8em}
+.ab{background:#0a0908;color:#f5f0e6;--m:#b9b09f;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:4em}.ab>i{display:block;aspect-ratio:1.5;background:#222 center/cover}.ab h4{font-size:2.3em;margin-bottom:.6em}.p .ab{display:block}.p .ab h4{font-size:1.5em;margin-top:.9em}
+.wk{display:grid;grid-template-columns:2fr 1fr 1fr;gap:1em}.wk i{height:18em;background:#222 center/cover;display:block}.p .wk{grid-template-columns:1fr 1fr}.p .wk i{height:9em}.p .wk i:first-child{grid-column:1/-1;height:13em}
+.fm{background:var(--c);display:grid;grid-template-columns:1fr 1.3fr;gap:3em;align-items:center}.fm h4{font-size:2.2em;margin-bottom:.5em}.fi{display:grid;grid-template-columns:1fr 1fr;gap:.9em}.fi span{border:1px solid var(--m);padding:.85em 1em;color:var(--m)}.fi .w{grid-column:1/-1}.p .fm{display:block}.p .fm h4{font-size:1.5em}.p .fi{margin-top:1.2em;grid-template-columns:1fr}
+.wa{background:#1fa855;color:#fff}.fl{position:sticky;bottom:1.4em;height:0;z-index:4}.fl div{position:absolute;right:1.4em;bottom:0;display:grid;gap:.6em}.fl span{width:4em;height:4em;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:#1a1307}.fl .wa{background:#1fa855;color:#fff}.fl svg{width:1.9em}.p .fl span{width:2.9em;height:2.9em}
+.ft{background:#0a0908;color:#f5f0e6;display:flex;justify-content:space-between;align-items:center;gap:2em;padding:2.4em 4em}.ft p{color:#b9b09f}.p .ft{display:block;padding:1.6em 1.1em 4em}.p .ft p{margin-top:1em}
+/* admin */
+#adm{background:#f3efe7;color:#17140f;--ink:#17140f;--mut:#5f584c;--line:#d9d0bf}.ad{display:grid;grid-template-columns:210px minmax(0,1fr);background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:28px;min-height:470px}.ad ul{list-style:none;margin:0;padding:14px 0;background:#14120f;color:#d8d0c0;--ac:#d6aa5c}.ad li button{width:100%;border:0;border-radius:0;text-align:left;color:inherit;padding-left:20px}.ad li button[aria-pressed=true]{color:var(--on)}#ap{padding:22px clamp(14px,3vw,30px)}#ap h3{font-size:21px;margin-bottom:14px}
+.r{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding:11px 0}.r i{width:54px;height:42px;background:#ddd center/cover;flex:none}.r span{flex:1}.r small{display:block;color:var(--mut);font-size:14px}.r b{font-weight:500;font-size:14px;color:#7a5618}
+@media(max-width:700px){.ad{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;min-height:0}.ad ul{display:flex;overflow-x:auto;padding:0}.ad li{flex:none}.ad li button{padding-inline:14px}.r{flex-wrap:wrap}}
+#sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;align-items:start}#txt{white-space:pre-line;border-left:0;background:var(--pan);padding:20px 22px;margin:0;font:inherit;user-select:all}
+#cp{background:var(--ac);color:var(--on);border-color:var(--ac);margin-top:20px;font-weight:600}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<section id="stage"><canvas id="gl" aria-label="Teksturalı 3D lift kabinəsi: açıq qapılar, taxta panellər, mərmər döşəmə, güzgü və düymə paneli" role="img"></canvas>
+<div id="top"><h1>“PREMİUM R.E” MMC üçün 3D lift və dizayn nümunələri</h1></div>
+<div id="cam"><button data-v="out" aria-pressed="true">Çöldən bax</button><button data-v="in" aria-pressed="false">İçəri gir</button><button data-v="cop" aria-pressed="false">Düymə paneli</button><button id="door">Qapını bağla</button></div>
+<div id="load"><span id="lt">3D lift hazırlanır</span><i><b id="lb"></b></i></div></section>
+<section id="opts" class="band" aria-label="Kabinə materialları"></section>
+<section class="band"><h2>Loqonu seçin</h2><p>Hər loqo qara və ağ fonda göstərilir. Seçdiyiniz loqo aşağıdakı sayt nümunələrində dərhal görünür.</p><div class="set" id="nm" style="margin-top:20px"></div><div id="logos"></div></section>
+<section class="band" style="background:var(--pan)"><h2>Ana səhifəni seçin</h2><p>Hər ikisi azpride.az düzülüşündən ilhamlanıb: sol zolaq, böyük slayder, dörd bölmə, üzən WhatsApp və mail düymələri. Pəncərələrin içini sürüşdürə bilərsiniz. Məhsullar və mətnlər nümunədir.</p><div id="sites"></div></section>
+<section class="band" id="adm"><h2>Admin panel</h2><p>Saytdakı hər şəkil, video və mətn buradan dəyişir. Bölmələrə klikləyib baxın; siyahılardakı məlumatlar nümunədir.</p><div class="ad"><ul id="am"></ul><div id="ap" aria-live="polite"></div></div></section>
+<section class="band" id="sum"><div><h2>Seçiminiz</h2><p>Mətni kopyalayıb söhbətə göndərin, işi ona uyğun davam etdirim.</p><button id="cp">Seçimi kopyala</button></div><pre id="txt"></pre></section>
+<script type="module">
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const N={re:{t:'PREMİUM R.E',a:'PREMİUM',b:'R.E',m:'P'},lp:{t:'LİFT PREMİUM',a:'LİFT',b:'PREMİUM',m:'L'}};
+const O={wall:['Kabinə divarı',{walnut:['Qoz ağacı','#6b422a'],whiteMarble:['Ağ mərmər','#e6e2db'],steel:['Fırçalanmış polad','#a9abae'],glass:['Qara şüşə','#101114']}],
+floor:['Döşəmə',{blackMarble:['Qara mərmər','#1b1b1d'],whiteMarble:['Ağ mərmər','#e6e2db'],granite:['Boz qranit','#7c7c80'],beige:['Travertin','#cbb898']}],
+metal:['Metal detallar',{gold:['Qızılı','#d2a457'],steel:['Polad','#c3c5c8'],black:['Qara titan','#37353a']}],
+light:['İşıq',{warm:['İsti','#ffd69c'],cold:['Neytral ağ','#f4f7ff']}]};
+let st={wall:'walnut',floor:'blackMarble',metal:'gold',light:'warm',name:'re',logo:0,site:0};
+try{st={...st,...JSON.parse(localStorage.getItem('pre-secim')||'{}')}}catch{}
+const LN=['Lift qapıları','P monoqramı','Lift düyməsi','Yüksələn binalar','Kabinə','Möhür','Oxlu İ hərfi','Romb'];
+const cu='fill="currentColor"',ac='fill="var(--ac)"',sv=(s,v='0 0 64 64')=>`<svg viewBox="${v}" aria-hidden="true">${s}</svg>`;
+const up=s=>s.replace('İ','<span class="up">I</span>');
+function logo(i,n=N[st.name]){
+ const w=(f,x='')=>`<div style="font-family:${f},serif;${x}"><b>${n.a}</b><small>${n.b}</small></div>`,M='Montserrat';
+ const mono=n.m==='P'?`<path ${cu} fill-rule="evenodd" d="M12 58V6h25a18 18 0 0 1 0 36H24v16zM24 16v16h13a8 8 0 0 0 0-16z"/><path ${ac} d="M44 44l12 14H32z"/>`:`<path ${cu} d="M12 6h12v40h16v12H12z"/><path ${ac} d="M42 12l13 17H29z"/>`;
+ return[
+ `<span class="lg">${sv(`<path ${cu} d="M6 6h24v13L15 36h11v22H6z"/><path ${ac} d="M58 6H34v13l15 17H38v22h20z"/>`)}${w(M)}</span>`,
+ `<span class="lg">${sv(mono)}${w(M)}</span>`,
+ `<span class="lg">${sv(`<circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="32" r="22" fill="none" stroke="var(--ac)" stroke-width="2"/><path ${ac} d="M32 19l12 15H20z"/><path ${cu} d="M20 39h24v4H20z"/>`)}${w(M)}</span>`,
+ `<span class="lg">${sv(`<path ${cu} d="M6 38h14v20H6zM25 24h14v34H25z"/><path ${ac} d="M44 14L51 5l7 9v44H44z"/>`)}${w('Cinzel')}</span>`,
+ `<span class="lg v">${sv(`<path stroke="currentColor" stroke-width="2.5" fill="none" d="M26 2v16M38 2v16M13 18h38v42H13zM32 18v42"/><path ${ac} d="M22.500 31l6 9h-12zM41.500 49l6-9h-12z"/>`)}${w('Cinzel')}</span>`,
+ `<span class="lg"><svg viewBox="0 0 120 120" style="width:4.7em;height:4.7em" role="img" aria-label="${n.t}"><circle cx="60" cy="60" r="57" fill="none" stroke="var(--ac)" stroke-width="2"/><circle cx="60" cy="60" r="38" fill="none" stroke="var(--ac)" stroke-width="1.200"/><path id="k${i}${n.m}" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0" fill="none"/><text ${cu} font-family="Montserrat" font-weight="600" font-size="11.500"><textPath href="#k${i}${n.m}" textLength="270">${n.t} · LİFT İSTEHSALI ·</textPath></text><path ${cu} d="M44 40h14v40H44zM62 40h14v40H62z"/><path fill="var(--ac)" d="M60 24l7 9H53z"/></svg></span>`,
+ `<span class="lg" style="font-family:Montserrat"><div style="gap:.5em"><b style="font-size:1.45em;font-weight:300;letter-spacing:.16em">${up(n.a)}</b><small style="letter-spacing:.5em">${n.b}</small></div></span>`,
+ `<span class="lg v">${sv(`<path fill="none" stroke="var(--ac)" stroke-width="2.500" d="M32 3l29 29-29 29L3 32z"/><path fill="none" stroke="currentColor" d="M32 10l22 22-22 22-22-22z"/><text x="32" y="40" text-anchor="middle" ${cu} font-family="Playfair Display" font-weight="700" font-size="${n.m==='P'?22:22}">${n.m==='P'?'RE':'LP'}</text>`)}${w("'Playfair Display'")}</span>`][i]}
+const ic={wa:'<path fill="currentColor" d="M12 2a10 10 0 0 0-8.600 15L2 22l5.200-1.300A10 10 0 1 0 12 2zm5 13.700c-.300.700-1.300 1.200-1.900 1.200-1.600 0-6.600-2.200-7.900-6.800-.200-1 .300-2 1-2.500.500-.400 1.200-.200 1.400.300l.700 1.700c.200.500-.600 1.200-.700 1.500.700 1.500 2 2.600 3.400 3.200.400-.200 1-1.300 1.500-1.100l1.900.900c.500.300.800.900.600 1.600z"/>',ml:'<path fill="currentColor" d="M2 5h20v14H2zm2.500 2L12 12.500 19.500 7z" fill-rule="evenodd"/>',ig:'<path fill="none" stroke="currentColor" stroke-width="2" d="M4 4h16v16H4zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/>',mn:'<path stroke="currentColor" stroke-width="2" d="M3 6h18M3 12h18M3 18h18"/>'},I=k=>sv(ic[k],'0 0 24 24');
+const card=(k,t)=>`<div class="ca"><i data-s="${k}"></i><div><h5>${t}</h5></div><u></u></div>`,prod=(k,t,s)=>`<div class="ca pr"><i data-s="${k}"></i><div><h5>${t}</h5><small>${s}</small><span class="bt">Sifariş et</span></div></div>`;
+const site=v=>`<div class="site s${v+1}"><div class="sg"><div class="st"><div><span>Lift istehsalı və servisi</span><section>${I('ig')}${I('wa')}${I('ml')}</section></div></div><div>
+<div class="hd"><span data-l></span><nav><span>Ana səhifə</span><span>Haqqımızda</span><span>Liftlər</span><span>Ehtiyat hissələri</span><span>Texniki dəstək</span><span>Görülən işlər</span><span>Əlaqə</span></nav><span class="ln"><b>AZ</b> &nbsp;RU &nbsp;EN</span><span class="mn">${I('mn')}</span></div>
+<div class="he" data-s="${v?'white':'hero'}"><span class="dr"></span><div class="tx"><h4>Premium liftlər</h4><p>Liftlər <b>“PREMİUM R.E” MMC</b> tərəfindən hazırlanır</p><span class="bt">Sifariş et</span><span class="bt o">Kabinəni 3D qur</span></div><div class="th"><i data-s="${v?'white':'hero'}"></i><i data-s="in"></i><i data-s="cop"></i></div></div>
+<div class="sc"><div class="g4">${card(v?'white':'hero','Liftlər')}${card('cop','Ehtiyat hissələri')}${card('closed','Texniki dəstək')}${card('in','Görülən işlər')}</div></div>
+<div class="sc ab"><i data-s="in"></i><div><h4>“PREMİUM R.E” MMC</h4><p>Liftlərin istehsalı, quraşdırılması və texniki dəstəyi bir şirkətdə. Kabinənin divarını, döşəməsini, metalını və işığını sifarişdən əvvəl 3D-də özünüz seçirsiniz.</p><br><span class="bt">Haqqımızda</span></div></div>
+<div class="sc"><h4>Ehtiyat hissələri</h4><div class="g4">${prod('cop','Düymə paneli','Qiymət sorğu ilə')}${prod('closed','Qapı mexanizmi','Qiymət sorğu ilə')}${prod('in','Tutacaq və güzgü','Qiymət sorğu ilə')}${prod('white','Kabinə paneli','Qiymət sorğu ilə')}</div></div>
+<div class="sc" style="padding-top:0"><h4>Görülən işlər</h4><div class="wk"><i data-s="hero"></i><i data-s="white"></i><i data-s="closed"></i></div></div>
+<div class="sc fm"><div><h4>Sifariş və əlaqə</h4><p>Sorğu WhatsApp və ya mail ilə göndərilir, admin paneldə də saxlanılır.</p></div><div class="fi"><span>Adınız</span><span>Telefon</span><span class="w">Nə lazımdır: lift, hissə, texniki dəstək</span><span class="bt wa" style="border:0;color:#fff">WhatsApp ilə göndər</span><span class="bt" style="border:0;color:#1a1307">Mail ilə göndər</span></div></div>
+<div class="ft"><span data-l></span><p>“PREMİUM R.E” MMC</p></div></div></div><div class="fl"><div><span class="wa">${I('wa')}</span><span>${I('ml')}</span></div></div></div>`;
+const SN=['Tam qara','Qara və ağ balansı'],SD=['Bütün səhifə qara, qızılı vurğularla. Ən lüks təəssürat.','Menyu və məhsullar ağ, əsas bölmələr qara. azpride.az-a daha yaxın, uzun mətnlər daha rahat oxunur.'];
+$('#sites').innerHTML=SN.map((n,i)=>`<div class="dv"><header><div><h3>${n}</h3><p>${SD[i]}</p></div><button data-site="${i}">Bunu seç</button></header><div class="pair"><div class="fr"><div class="win" tabindex="0" role="region" aria-label="${n}, kompüter">${site(i)}</div></div><div class="fr p"><div class="win" tabindex="0" role="region" aria-label="${n}, telefon">${site(i)}</div></div></div></div>`).join('');
+$('#opts').innerHTML=Object.entries(O).map(([k,[t,o]])=>`<div><h3>${t}</h3><div class="set">${Object.entries(o).map(([v,[l,c]])=>`<button class="sw" data-k="${k}" data-o="${v}"><i style="background:${c}"></i>${l}</button>`).join('')}</div></div>`).join('');
+$('#nm').innerHTML=Object.entries(N).map(([k,n])=>`<button data-n="${k}">${n.t}</button>`).join('');
+const A={'Liftlər':['Yeni lift əlavə et',[['hero','Qızılı kabinə','Şəkil, video, 3D model, mətn AZ/RU/EN','Saytda görünür'],['white','Mərmər kabinə','Qiyməti göstər və ya gizlət','Saytda görünür']]],'Ehtiyat hissələri':['Yeni hissə əlavə et',[['cop','Düymə paneli','Kateqoriya, qiymət, stok','Stokda var'],['closed','Qapı mexanizmi','Kateqoriya, qiymət, stok','Sifarişlə']]],'Görülən işlər':['Yeni iş əlavə et',[['in','Yaşayış binası','Şəkil qalereyası və video','Qaralama']]],'Sifarişlər':['Excel-ə çıxar',[['cop','Düymə paneli sifarişi','WhatsApp ilə gəlib','Yeni'],['hero','Lift üçün təklif sorğusu','Mail ilə gəlib','Cavablandırılıb']]],'Media':['Şəkil və ya video yüklə',[['hero','Kabinə, çöldən','Şəkil','Ana səhifədə'],['in','Kabinə, içəridən','Şəkil','Ana səhifədə']]],'Səhifə mətnləri':['Yeni bölmə əlavə et',[['hero','Ana səhifə slayderi','Başlıq, mətn, düymə, sıralama','Saytda görünür'],['in','Haqqımızda','Mətn və şəkillər','Saytda görünür']]],'Parametrlər':['Dəyişiklikləri saxla',[['cop','WhatsApp və mail','Sifarişlərin gələcəyi ünvanlar','Doldurulmalı'],['hero','Loqo və rənglər','Loqo, əsas rəng, sosial şəbəkələr','Aktiv'],['closed','Google üçün başlıqlar','Axtarış başlığı və təsviri','Aktiv']]]};
+let at='Liftlər';const shots={};
+const pics=()=>$$('[data-s]').forEach(e=>{const u=shots[e.dataset.s];if(u)e.style.backgroundImage=`url(${u})`});
+function admin(){$('#am').innerHTML=Object.keys(A).map(k=>`<li><button data-a="${k}" aria-pressed="${k===at}">${k}</button></li>`).join('');$('#ap').innerHTML=`<h3>${at}</h3><p style="margin:0 0 16px"><b style="color:#7a5618;font-weight:600">+ ${A[at][0]}</b></p>`+A[at][1].map(r=>`<div class="r"><i data-s="${r[0]}"></i><span>${r[1]}<small>${r[2]}</small></span><b>${r[3]}</b></div>`).join('');pics()}
+function draw(){
+ $('#logos').innerHTML=LN.map((t,i)=>`<button class="lc" data-logo="${i}" aria-pressed="${st.logo===i}"><span>${logo(i)}</span><span>${logo(i)}</span><em>${i+1}. ${t}</em></button>`).join('');
+ $$('[data-l]').forEach(e=>e.innerHTML=logo(st.logo));
+ $$('[data-k]').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.k]===b.dataset.o));$$('[data-n]').forEach(b=>b.setAttribute('aria-pressed',st.name===b.dataset.n));
+ $$('[data-site]').forEach(b=>{const s=st.site==b.dataset.site;b.setAttribute('aria-pressed',s);b.textContent=s?'Seçilib':'Bunu seç'});
+ $('#txt').textContent=`Ad: ${N[st.name].t}\nLoqo: ${st.logo+1}. ${LN[st.logo]}\nAna səhifə: ${SN[st.site]}\n`+Object.entries(O).map(([k,[t,o]])=>`${t}: ${o[st[k]][0]}`).join('\n');
+ try{localStorage.setItem('pre-secim',JSON.stringify(st))}catch{}
+}
+draw();admin();
+let lift;const look=()=>({wall:st.wall,floor:st.floor,metal:st.metal,light:st.light,name:N[st.name].t});
+addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.k){st[d.k]=d.o;draw();lift?.apply({[d.k]:d.o})}else if(d.n){st.name=d.n;draw();lift?.apply({name:N[d.n].t})}else if(d.logo){st.logo=+d.logo;draw();$(`[data-logo="${st.logo}"]`).focus()}else if(d.site){st.site=+d.site;draw()}else if(d.a){at=d.a;admin();$(`[data-a="${at}"]`).focus()}
+ else if(d.v&&lift){lift.go(d.v);$$('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#door').textContent='Qapını bağla'}
+ else if(b.id==='door'&&lift)b.textContent=lift.toggle()?'Qapını bağla':'Qapını aç';
+ else if(b.id==='cp')navigator.clipboard.writeText($('#txt').textContent).then(()=>b.textContent='Kopyalandı').catch(()=>{getSelection().selectAllChildren($('#txt'));b.textContent='Mətn seçildi, Ctrl+C basın'})});
+try{
+ await document.fonts.load('600 40px Montserrat','PREMİUM').catch(()=>{});
+ const {createLift}=await import('./lift3d.js');
+ lift=await createLift($('#gl'),k=>$('#lb').style.width=k*100+'%');lift.apply(look());$('#load').remove();window.lift=lift;
+ const g={wall:'walnut',floor:'blackMarble',metal:'gold',light:'warm'};
+ for(const[k,l,v]of[['hero',g,'out'],['in',g,'in'],['cop',g,'cop'],['closed',g,'closed'],['white',{...g,wall:'whiteMarble',floor:'whiteMarble'},'out']]){await new Promise(r=>setTimeout(r,60));shots[k]=lift.shot(l,v,1280,800);pics()}
+}catch(e){console.error(e);const t=$('#lt');if(t)t.textContent='3D açılmadı. İnternet bağlantısını yoxlayın və ya başqa brauzerdə açın.'}
+</script></body></html>

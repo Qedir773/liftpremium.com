@@ -1,0 +1,13 @@
+<% const f = locals.form || {}, er = f.errors || {}; const itm = f.item ? [{ id: f.item.id, title: L(f.item.title), img: f.item.images[0] || '', qty: 1 }] : []; const fld = (n, type, ac, req) => { %><label for="f-<%= n %>"><span><%= t('order.' + n) %></span><input id="f-<%= n %>" name="<%= n %>" type="<%= type %>" autocomplete="<%= ac %>" value="<%= f[n] || '' %>" maxlength="150"<%- req ? ' required' : '' %> aria-describedby="e-<%= n %>"><small class="err" id="e-<%= n %>" aria-live="polite"><%= er[n] ? t(er[n]) : '' %></small></label><% }; %>
+<form class="oform" method="post" action="<%= url('/sifaris') %>" data-net="<%= t('order.e_net') %>"<%- f.full ? ' data-full' : '' %> novalidate>
+<% if (f.full) { %><div class="olist" id="olist" data-title="<%= t('order.list') %>" data-rm="<%= t('order.remove') %>" data-qty="<%= t('order.qty') %>" data-item="<%= JSON.stringify(itm) %>"><% if (itm.length) { %><p><%= itm[0].title %></p><% } %></div>
+<% if (f.cabin) { %><div class="ocab"><b><%= t('order.cabin') %></b><ul><% Object.keys(OPTIONS).forEach(k => { %><li><%= t('cabin.' + k) %>: <%= t('cabin.' + f.cabin[k]) %></li><% }) %></ul></div><% } } %>
+<input type="hidden" name="items" value="<%= typeof f.items === 'string' ? f.items : JSON.stringify(itm.map(i => ({ id: i.id, qty: 1 }))) %>"><input type="hidden" name="cabin" value="<%= f.cabin ? JSON.stringify(f.cabin) : '' %>">
+<p class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></p>
+<div class="two"><% fld('name', 'text', 'name', true); fld('phone', 'tel', 'tel', true); %></div>
+<fieldset><legend><%= t('order.kind') %></legend><div class="pills"><% ['lift', 'part', 'support', 'other'].forEach(k => { %><label><input type="radio" name="kind" value="<%= k %>"<%- (f.kind || 'lift') === k ? ' checked' : '' %>><span><%= t('order.k_' + k) %></span></label><% }) %></div></fieldset>
+<% fld('email', 'email', 'email', false) %>
+<label for="f-message"><span><%= t('order.message') %></span><textarea id="f-message" name="message" rows="4" maxlength="3000"><%= f.message || '' %></textarea></label>
+<p class="err big" role="alert"><%= er.form ? t(er.form) : '' %></p>
+<div class="acts"><% if (s.whatsapp) { %><button class="btn wa" name="channel" value="whatsapp"><%- ic('wa') %><%= t('order.wa') %></button><% } %><button class="btn" name="channel" value="<%= s.email ? 'mail' : 'site' %>"><%- ic('mail') %><%= t(s.email ? 'order.mail' : 'order.send') %></button></div>
+</form>

@@ -1,0 +1,3 @@
+<article class="part" data-cat="<%= p.category_id || '' %>" data-find="<%= [p.title.az, p.title.ru, p.title.en, p.code].join(' ').toLocaleLowerCase('az') %>"><a href="<%= url('/ehtiyat-hisseleri/' + p.slug) %>"><%- pic(p.images[0], '', { sizes: '(max-width:700px) 50vw, 25vw' }) %><h3><%= L(p.title) %></h3></a>
+<p class="pr"><%= p.show_price && p.price != null ? money(p.price, s.currency) : t('ui.price_ask') %></p><p class="st"><%= t(p.stock === 'in' ? 'ui.instock' : 'ui.toorder') %></p>
+<button class="btn" type="button" data-add="<%= p.id %>" data-title="<%= L(p.title) %>" data-img="<%= p.images[0] || '' %>" data-ok="<%= t('ui.added') %>"><%= t('ui.add') %></button><% if (p.sample) { %><em class="tag"><%= t('ui.sample') %></em><% } %></article>
