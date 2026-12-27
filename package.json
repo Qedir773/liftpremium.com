@@ -16,9 +16,18 @@
     "@fontsource-variable/montserrat": "^6.0.1",
     "ejs": "^7.0.2",
     "express": "^5.3.0",
+    "imapflow": "^2.15.2",
     "multer": "^2.5.0",
     "nodemailer": "^11.4.1",
     "sharp": "^0.35.6",
     "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "hoodiecrow-imap": "^3.3.1"
+  },
+  "overrides": {
+    "smtp-server": {
+      "nodemailer": "$nodemailer"
+    }
   }
 }

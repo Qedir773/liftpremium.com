@@ -46,3 +46,13 @@ if (imgs) {
   $('[data-pick=video]').onclick = () => choose('video', m => { const t = $('#videos'); t.value = (t.value.trim() + '\n' + m.url).trim(); });
 }
 $$('figure [data-one], .one [data-one]').forEach(b => { const w = b.closest('figure, .one'), i = $('img', w), h = $('input[type=hidden]', w), d = $('button[data-def]', w); b.onclick = () => choose('image', m => { i.src = m.thumb; h.value = m.url; d.hidden = false; }); d.onclick = () => { h.value = d.dataset.def; i.src = d.dataset.def || i.dataset.def; if (w.matches('figure')) d.hidden = true; mark(); }; });
+
+/* poçt */
+document.addEventListener('click', e => { const b = e.target.closest('button[data-ask]'); if (b && !confirm(b.dataset.ask)) e.preventDefault(); });
+$$('form[data-once]').forEach(f => f.addEventListener('submit', () => { const b = $('button.p', f); setTimeout(() => { b.disabled = true; b.textContent = 'Göndərilir...'; }); }));
+addEventListener('pageshow', e => { if (e.persisted && $('form[data-once]')) location.reload(); });
+if ($('#ml')) { const all = $('#mall'), c = $$('[name=ids]'); const sync = () => { const n = c.filter(x => x.checked).length; all.checked = n === c.length; all.indeterminate = n > 0 && n < c.length; $$('#mact button').forEach(b => b.disabled = !n); }; all.onchange = () => { c.forEach(x => x.checked = all.checked); sync(); }; c.forEach(x => x.onchange = sync); sync(); addEventListener('pageshow', sync); }
+const mf = $('#mf');
+if (mf) { const fit = () => { const d = mf.contentDocument; if (d?.body) mf.style.height = Math.max(120, d.documentElement.offsetHeight + 40) + 'px'; }; const go = () => { fit(); if (mf.contentDocument?.body) new ResizeObserver(fit).observe(mf.contentDocument.body); }; mf.addEventListener('load', go); if (mf.contentDocument?.readyState === 'complete') go(); addEventListener('resize', fit); }
+const mn = $('#mn');
+if (mn) { let was = null; const look = async () => { if (document.hidden) return; try { const r = await fetch('/admin/poct/say.json', { headers: { Accept: 'application/json' } }); if (!r.ok) return; const { n } = await r.json(); mn.textContent = n; mn.hidden = !n; if (was !== null && n > was) toast('Yeni məktub gəldi.'); was = n; } catch { /* növbəti dəfə yenidən yoxlanılır */ } }; look(); setInterval(look, 60e3); }

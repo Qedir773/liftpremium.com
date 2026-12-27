@@ -13,6 +13,7 @@ import { slugify, limiter, money, digits, ytId, safeUrl } from '../lib/util.js';
 import { OPTIONS } from '../lib/cabin.js';
 import { icon, logo, ICONS } from '../lib/html.js';
 import * as orders from '../lib/orders.js';
+import poct from './poct.js';
 
 sharp.cache(false); // Windows-da faylın kilidli qalmaması üçün
 const r = express.Router(); export default r;
@@ -20,7 +21,7 @@ export const TYPES = {
   lift: { t: 'Liftlər', one: 'lift', path: '/liftler' }, part: { t: 'Ehtiyat hissələri', one: 'hissə', path: '/ehtiyat-hisseleri' }, service: { t: 'Xidmətlər', one: 'xidmət', path: '/texniki-destek' }, project: { t: 'Görülən işlər', one: 'iş', path: '/gorulen-isler' },
 };
 const STATUS = { new: 'Yeni', work: 'İşlənir', done: 'Tamamlandı', cancel: 'Ləğv edildi' }, CH = { whatsapp: 'WhatsApp', mail: 'Mail', site: 'Sayt' };
-const MSG = { saved: 'Yadda saxlanıldı.', deleted: 'Silindi.', copied: 'Surəti yaradıldı. Yoxlayıb saytda göstərin.', added: 'Əlavə edildi.', mail: 'Sınaq maili göndərildi. Poçt qutunuzu yoxlayın.', wa: 'WhatsApp sınaq mesajını qəbul etdi. Telefonunuzu yoxlayın.', samples: 'Nümunələr silindi.', pass: 'Şifrə dəyişdirildi.' };
+const MSG = { saved: 'Yadda saxlanıldı.', deleted: 'Silindi.', copied: 'Surəti yaradıldı. Yoxlayıb saytda göstərin.', added: 'Əlavə edildi.', mail: 'Sınaq maili göndərildi. Poçt qutunuzu yoxlayın.', boxon: 'Poçt qoşuldu.', boxoff: 'Poçt paneldən ayrıldı.', mailsent: 'Məktub göndərildi.', mailnocopy: 'Məktub göndərildi, amma surəti Göndərilənlər qovluğuna yazılmadı.', moved: 'Məktub köçürüldü.', none: 'Əvvəlcə məktub seçin.', wa: 'WhatsApp sınaq mesajını qəbul etdi. Telefonunuzu yoxlayın.', samples: 'Nümunələr silindi.', pass: 'Şifrə dəyişdirildi.' };
 const kind = k => base('order.k_' + k, 'az'), L = o => pick(o, 'az');
 const when = d => new Date(d.replace(' ', 'T') + 'Z').toLocaleString('az', { timeZone: 'Asia/Baku', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const str = (v, n = 300) => typeof v === 'string' ? v.replace(/\r/g, '').trim().slice(0, n) : '';
@@ -54,11 +55,12 @@ r.post('/giris', async (req, res) => {
 r.use((req, res, next) => { const me = auth.current(req); if (!me) return req.method === 'GET' && req.accepts(['html', 'json']) === 'html' ? res.redirect('/admin/giris') : res.status(401).json({ error: 'Yenidən daxil olun.' }); res.locals.me = me; res.locals.fresh = q("SELECT count(*) n FROM orders WHERE status = 'new'").get().n; next(); });
 r.post('/cixis', (req, res) => { auth.end(req, res); res.redirect(303, '/admin/giris'); });
 const boss = (req, res, next) => res.locals.me.role === 'admin' ? next() : res.status(403).type('text').send('Bu bölmə yalnız əsas admin üçündür.');
+r.use('/poct', boss, poct);
 
 /* ---- əsas səhifə ---- */
 r.get('/', (req, res) => {
   const { s } = res.locals, n = t => q('SELECT count(*) n FROM items WHERE type = ?').get(t).n;
-  const todo = [[s.whatsapp, 'WhatsApp nömrəsini yazın', '/admin/parametrler'], [s.email, 'Mail ünvanını yazın', '/admin/parametrler'], [s.phone, 'Telefon nömrəsini yazın', '/admin/parametrler'], [L(s.address), 'Şirkətin ünvanını yazın', '/admin/parametrler'], [!q('SELECT 1 FROM items WHERE sample = 1').get(), 'Nümunə məhsul və işləri öz şəkillərinizlə əvəz edin', '/admin/c/lift']].filter(x => !x[0]);
+  const todo = [[s.whatsapp, 'WhatsApp nömrəsini yazın', '/admin/parametrler'], [s.email, 'Mail ünvanını yazın', '/admin/parametrler'], [s.phone, 'Telefon nömrəsini yazın', '/admin/parametrler'], [L(s.address), 'Şirkətin ünvanını yazın', '/admin/parametrler'], [s.box.pass || res.locals.me.role !== 'admin', 'Poçt qutunuzu panelə qoşun', '/admin/poct/qos'], [!q('SELECT 1 FROM items WHERE sample = 1').get(), 'Nümunə məhsul və işləri öz şəkillərinizlə əvəz edin', '/admin/c/lift']].filter(x => !x[0]);
   res.render('admin/home', { nav: 'home', counts: Object.keys(TYPES).map(t => [t, n(t)]), todo, last: q('SELECT * FROM orders ORDER BY id DESC LIMIT 6').all(), month: q("SELECT count(*) n FROM orders WHERE created >= datetime('now', '-30 days')").get().n, samples: q('SELECT count(*) n FROM items WHERE sample = 1').get().n });
 });
 r.post('/numuneler/sil', boss, (req, res) => { q('DELETE FROM items WHERE sample = 1').run(); res.redirect(303, '/admin?ok=samples'); });

@@ -10,7 +10,8 @@ Admin panelə ilk girişdə öz adınızı, giriş adınızı və şifrənizi ya
 2. **Liftlər, Ehtiyat hissələri, Görülən işlər**: nümunələri öz məlumat və şəkillərinizlə əvəz edin.
 3. **Səhifə mətnləri** və **Səhifə şəkilləri**: istədiyinizi dəyişin.
 4. **Parametrlər → Mail bildirişləri**: yeni sifarişlər mailinizə avtomatik gəlsin deyə.
-5. **Parametrlər → WhatsApp bildirişləri**: yeni sifarişlər WhatsApp nömrənizə avtomatik gəlsin deyə. Addımlar həmin bölmədədir.
+5. **Poçt**: poçt qutusunu qoşun, məktublara paneldən baxın və cavab yazın. Yalnız əsas admin görür.
+6. **Parametrlər → WhatsApp bildirişləri**: yeni sifarişlər WhatsApp nömrənizə avtomatik gəlsin deyə. Addımlar həmin bölmədədir.
 
 ## Məlumatlar harada saxlanılır
 Hər şey `data` qovluğundadır: baza, şəkillər, videolar. Ehtiyat nüsxə üçün saytı dayandırıb bu qovluğu bütöv köçürün. Admin paneldəki "Nüsxəni yüklə" yalnız bazanı verir, şəkilləri vermir.

@@ -1,0 +1,1 @@
+<div class="lt" role="navigation" aria-label="Poçt qovluqları"><% dirs.forEach(d => { %><a href="<%= purl('', { f: d.path }) %>"<%- d.path === f ? ' aria-current="true"' : '' %>><%= d.name %><% if (d.unseen && !['sent', 'drafts', 'trash'].includes(d.kind)) { %> <b><%= d.unseen %></b><% } %></a><% }) %></div>
