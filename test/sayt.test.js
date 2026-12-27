@@ -73,3 +73,9 @@ test('admin: redaktor parametrlərə girə bilmir, çıxışdan sonra sessiya ba
   cookie = old; await post('/admin/cixis', {}); assert.equal((await get('/admin')).status, 302);
 });
 test('çox sayda sifariş və giriş cəhdi dayandırılır', async () => { let s; for (let i = 0; i < 9; i++) s = (await post('/sifaris', order, J)).status; assert.equal(s, 429); for (let i = 0; i < 9; i++) s = (await post('/admin/giris', { login: 'admin', pass: 'x' })).status; assert.equal(s, 429); assert.doesNotMatch(log, /Error|xəta/i); });
+
+test('sayt require() ilə də açılır (Hostinger belə işə salır)', async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'lift-r-')), p = spawn(process.execPath, ['-e', 'require(process.argv[1])', path.join(root, 'server.js')], { cwd: d, env: { ...process.env, DATA_DIR: path.join(d, 'data'), PORT: 3198, NODE_ENV: 'production', HOST: '127.0.0.1' } }); let out = '', st = 0; p.stderr.on('data', x => out += x); p.stdout.resume();
+  for (let i = 0; i < 80 && !st && p.exitCode === null; i++) { try { st = (await fetch('http://127.0.0.1:3198/')).status; } catch { await new Promise(r => setTimeout(r, 100)); } }
+  if (p.exitCode === null) { p.kill(); await new Promise(r => p.once('exit', r)); } fs.rmSync(d, { recursive: true, force: true }); assert.equal(st, 200, out);
+});

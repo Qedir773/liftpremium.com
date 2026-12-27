@@ -7,7 +7,6 @@ import { hasUsers } from './lib/auth.js';
 import site from './routes/site.js';
 import admin from './routes/admin.js';
 
-await seed();
 const app = express(), prod = process.env.NODE_ENV === 'production';
 app.disable('x-powered-by'); app.set('trust proxy', process.env.TRUST_PROXY ? Number(process.env.TRUST_PROXY) : false);
 app.set('view engine', 'ejs'); app.set('views', path.join(ROOT, 'views')); if (prod) app.set('view cache', true);
@@ -44,7 +43,8 @@ app.use((err, req, res, next) => {
 });
 
 const port = Number(process.env.PORT) || 3000, host = process.env.HOST || (prod ? '0.0.0.0' : '127.0.0.1');
-app.listen(port, host, e => {
+// Üst səviyyədə await yazmayın: Hostinger bu faylı require() ilə açır və await olanda sayt işə düşmür.
+seed().then(() => app.listen(port, host, e => {
   if (e) { console.error(e.code === 'EADDRINUSE' ? `${port} portu məşğuldur. Sayt artıq açıq ola bilər: http://localhost:${port}` : e); process.exit(1); }
   console.log(`\n  ${settings().brand} işləyir\n  Sayt:        http://localhost:${port}\n  Admin panel: http://localhost:${port}/admin${hasUsers() ? '' : '   (ilk giriş: şifrənizi özünüz təyin edin)'}\n`);
-});
+})).catch(e => { console.error(e); process.exit(1); });
