@@ -66,7 +66,7 @@ test('yeni sifariş haqqında mail SMTP ilə gedir, server cavab verməsə sifar
   let mail = ''; const smtp = net.createServer(c => { let data = false; c.write('220 test\r\n'); c.on('data', d => { const t = d.toString(); if (data) { mail += t; if (mail.includes('\r\n.\r\n')) { data = false; c.write('250 ok\r\n'); } } else if (/^DATA/i.test(t)) { data = true; c.write('354 go\r\n'); } else if (/^QUIT/i.test(t)) c.end('221 bye\r\n'); else c.write('250 ok\r\n'); }); c.on('error', () => {}); });
   await new Promise(r => smtp.listen(0, '127.0.0.1', r)); const S = { ...settings, 'smtp[host]': '127.0.0.1', 'smtp[port]': smtp.address().port, 'smtp[to]': 'sifaris@example.com' }; await post('/admin/parametrler', S);
   const j = await (await post('/sifaris', { ...order, channel: 'mail', email: 'musteri@example.com' }, J)).json(); assert.equal(j.link, undefined); for (let i = 0; i < 40 && !mail.includes('\r\n.\r\n'); i++) await new Promise(r => setTimeout(r, 50));
-  assert.match(mail, /To: sifaris@example\.com/i); assert.match(mail, /Reply-To: musteri@example\.com/i); assert.equal((await post('/admin/mail-sinaq', {})).status, 303); await new Promise(r => smtp.close(r));
+  assert.match(mail, /To: sifaris@example\.com/i); assert.match(mail, /Reply-To: musteri@example\.com/i); assert.equal((await post('/admin/mail-sinaq', {})).status, 200); await new Promise(r => smtp.close(r));
   const k = await (await post('/sifaris', { ...order, channel: 'mail' }, J)).json(); assert.equal(k.ok, true); await new Promise(r => setTimeout(r, 400)); assert.match(await (await get('/admin/sifarisler/' + k.id)).text(), /Mail bildirişi göndərilmədi/); log = ''; await post('/admin/parametrler', settings);
 });
 test('yeni sifariş haqqında WhatsApp mesajı gedir, xəta olsa sifariş itmir, token görünmür', async () => {
@@ -78,8 +78,8 @@ test('yeni sifariş haqqında WhatsApp mesajı gedir, xəta olsa sifariş itmir,
   const j = await (await post('/sifaris', { ...order, items: JSON.stringify([{ id: 5, qty: 2 }]), message: 'Salam\n\n   sətir\t' + 'ə'.repeat(900) }, J)).json(); assert.equal(j.ok, true); assert.ok(await until(() => waGot.length === 1));
   const g = waGot[0], p = g.body.template.components[0].parameters.map(x => x.text); assert.equal(g.url, '/106540352242922/messages'); assert.equal(g.auth, 'Bearer EAAGizli123'); assert.equal(g.body.to, '994551112233'); assert.deepEqual([g.body.template.name, g.body.template.language.code], ['yeni_sifaris', 'az']);
   assert.equal(p.length, 4); assert.deepEqual(p.slice(0, 3), [String(j.id), 'Sınaq Müştəri', '050 123 45 67']); assert.match(p[3], /× 2.*Mesaj: Salam sətir/); assert.ok([...p[3]].length <= 600); for (const x of p) assert.doesNotMatch(x, /[\n\t]| {2}|undefined/);
-  assert.equal((await post('/admin/whatsapp-sinaq', {})).headers.get('location'), '/admin/parametrler?ok=wa');
-  waReply = { error: { code: 190, message: 'expired' } }; const e = await post('/admin/whatsapp-sinaq', {}); assert.equal(e.status, 502); assert.match(await e.text(), /vaxtı bitib/);
+  let w = await (await post('/admin/whatsapp-sinaq', {})).json(); assert.match(w.text, /\+994551112233\.$/); w = await (await post('/admin/whatsapp-sinaq', { 'wa[phone_id]': '106540352242922', 'wa[token]': '', 'wa[to]': '070 999 88 77' })).json(); assert.equal(waGot.at(-1).body.to, '994709998877'); assert.match(w.text, /994709998877.*Yadda saxla/);
+  waReply = { error: { code: 190, message: 'expired' } }; const e = await post('/admin/whatsapp-sinaq', {}); assert.equal(e.status, 422); assert.match(await e.text(), /vaxtı bitib/);
   const kr = await post('/sifaris', order, J), k = await kr.json(); assert.equal(kr.status, 200); assert.ok(await until(async () => /WhatsApp bildirişi göndərilmədi/.test(await (await get('/admin/sifarisler/' + k.id)).text()))); assert.doesNotMatch(log, /EAAGizli123/);
   waReply = null; log = ''; await post('/admin/parametrler', settings);
 });

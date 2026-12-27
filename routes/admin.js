@@ -8,7 +8,7 @@ import { backup } from 'node:sqlite';
 import { db, q, tx, items, categories, settings, setSetting, DATA, UPLOADS, PHOTOS, photo } from '../lib/db.js';
 import * as auth from '../lib/auth.js';
 import { TEXT, GROUPS, LANGS, base, pick } from '../lib/i18n.js';
-import { TEMPLATE, waReady, waSend } from '../lib/whatsapp.js';
+import { TEMPLATE, waReady, waSend, waTo } from '../lib/whatsapp.js';
 import { slugify, limiter, money, digits, ytId, safeUrl } from '../lib/util.js';
 import { OPTIONS } from '../lib/cabin.js';
 import { icon, logo, ICONS } from '../lib/html.js';
@@ -21,7 +21,7 @@ export const TYPES = {
   lift: { t: 'Liftlər', one: 'lift', path: '/liftler' }, part: { t: 'Ehtiyat hissələri', one: 'hissə', path: '/ehtiyat-hisseleri' }, service: { t: 'Xidmətlər', one: 'xidmət', path: '/texniki-destek' }, project: { t: 'Görülən işlər', one: 'iş', path: '/gorulen-isler' },
 };
 const STATUS = { new: 'Yeni', work: 'İşlənir', done: 'Tamamlandı', cancel: 'Ləğv edildi' }, CH = { whatsapp: 'WhatsApp', mail: 'Mail', site: 'Sayt' };
-const MSG = { saved: 'Yadda saxlanıldı.', deleted: 'Silindi.', copied: 'Surəti yaradıldı. Yoxlayıb saytda göstərin.', added: 'Əlavə edildi.', mail: 'Sınaq maili göndərildi. Poçt qutunuzu yoxlayın.', boxon: 'Poçt qoşuldu.', boxoff: 'Poçt paneldən ayrıldı.', mailsent: 'Məktub göndərildi.', mailnocopy: 'Məktub göndərildi, amma surəti Göndərilənlər qovluğuna yazılmadı.', moved: 'Məktub köçürüldü.', none: 'Əvvəlcə məktub seçin.', wa: 'WhatsApp sınaq mesajını qəbul etdi. Telefonunuzu yoxlayın.', samples: 'Nümunələr silindi.', pass: 'Şifrə dəyişdirildi.' };
+const MSG = { saved: 'Yadda saxlanıldı.', deleted: 'Silindi.', copied: 'Surəti yaradıldı. Yoxlayıb saytda göstərin.', added: 'Əlavə edildi.', boxon: 'Poçt qoşuldu.', boxoff: 'Poçt paneldən ayrıldı.', mailsent: 'Məktub göndərildi.', mailnocopy: 'Məktub göndərildi, amma surəti Göndərilənlər qovluğuna yazılmadı.', moved: 'Məktub köçürüldü.', none: 'Əvvəlcə məktub seçin.', samples: 'Nümunələr silindi.', pass: 'Şifrə dəyişdirildi.' };
 const kind = k => base('order.k_' + k, 'az'), L = o => pick(o, 'az');
 const when = d => new Date(d.replace(' ', 'T') + 'Z').toLocaleString('az', { timeZone: 'Asia/Baku', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const str = (v, n = 300) => typeof v === 'string' ? v.replace(/\r/g, '').trim().slice(0, n) : '';
@@ -149,28 +149,50 @@ r.get('/sekiller', (req, res) => res.render('admin/photos', { nav: 'photos', PHO
 r.post('/sekiller', (req, res) => { const p = {}; for (const k in PHOTOS) { const u = okImg(str(req.body.p?.[k])); if (u && u !== photo({}, k)) p[k] = u; } setSetting('photos', p); setSetting('hero3d', !!req.body.hero3d); res.redirect(303, '/admin/sekiller?ok=saved'); });
 const SEO = { home: 'Ana səhifə', lifts: 'Liftlər', cabin: 'Kabinəni 3D qur', parts: 'Ehtiyat hissələri', support: 'Texniki dəstək', works: 'Görülən işlər', about: 'Haqqımızda', contact: 'Əlaqə' };
 const setPage = (res, err = '') => res.render('admin/settings', { nav: 'settings', SEO, err, TEMPLATE });
+// Formada yazılan dəyərlər. Həm yadda saxlamaq, həm də sınaq üçün eyni yoxlamadan keçir
+const MAIL = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/;
+function smtpOf(b, s, bad) {
+  if (!b.smtp) return s.smtp; const v = { host: str(b.smtp.host, 150), port: parseInt(b.smtp.port) || 465, user: str(b.smtp.user, 150), to: str(b.smtp.to, 150), pass: b.smtp.pass ? String(b.smtp.pass).slice(0, 300) : s.smtp.pass };
+  if (v.to && !MAIL.test(v.to)) bad.push('Sifarişlərin gələcəyi mail ünvanını yoxlayın'); return v;
+}
+function waOf(b, s, bad) {
+  if (!b.wa) return s.wa; const v = { phone_id: str(b.wa.phone_id, 30).replace(/\s/g, ''), to: str(b.wa.to, 30), template: str(b.wa.template, 100) || 'yeni_sifaris', lang: str(b.wa.lang, 10) || 'az', token: b.wa.token ? String(b.wa.token).replace(/\s/g, '').slice(0, 1000) : s.wa.token };
+  if (v.phone_id && !/^\d{5,25}$/.test(v.phone_id)) bad.push('Phone number ID yalnız rəqəmlərdən ibarətdir, telefon nömrəsi deyil');
+  if (v.to && (digits(v.to).length < 9 || digits(v.to).length > 15)) bad.push('Sifarişlərin gələcəyi WhatsApp nömrəsini yoxlayın');
+  if (!/^[a-z0-9_]+$/.test(v.template)) bad.push('Şablonun adında yalnız kiçik latın hərfi, rəqəm və _ ola bilər');
+  if (!/^[a-z]{2,3}(_[A-Z]{2})?$/.test(v.lang)) bad.push('Şablonun dil kodunu yoxlayın, məsələn: az');
+  if (/[^\x21-\x7e]/.test(v.token)) bad.push('WhatsApp tokenini yoxlayın'); return v;
+}
 r.get('/parametrler', boss, (req, res) => setPage(res));
 r.post('/parametrler', boss, (req, res) => {
   const b = req.body, s = settings(), n = {}, bad = [];
   n.brand = str(b.brand, 60) || s.brand; n.company = str(b.company, 100) || s.company;
   for (const [k, t] of [['whatsapp', 'WhatsApp'], ['phone', 'Telefon'], ['emergency', 'Təcili zəng']]) { n[k] = str(b[k], 30); if (n[k] && (digits(n[k]).length < 9 || digits(n[k]).length > 15)) bad.push(`${t} nömrəsini yoxlayın`); }
-  n.email = str(b.email, 150); if (n.email && !/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(n.email)) bad.push('Mail ünvanını yoxlayın');
+  n.email = str(b.email, 150); if (n.email && !MAIL.test(n.email)) bad.push('Mail ünvanını yoxlayın');
   n.address = i18(b.address, 250); n.hours = i18(b.hours, 150);
   for (const k of ['map', 'instagram', 'facebook', 'tiktok', 'youtube', 'linkedin']) { n[k] = str(b[k], 400); if (n[k] && !safeUrl(n[k])) bad.push(`${k} linki https:// ilə başlamalıdır`); }
   n.logo = okImg(str(b.logo)); n.accent = /^#[0-9a-f]{6}$/i.test(b.accent || '') ? b.accent : s.accent; n.currency = str(b.currency, 5) || '₼'; n.langs = ['az', ...['ru', 'en'].filter(l => arr(b.langs).includes(l))]; n.cabin = orders.cabinOf(b.cabin) || s.cabin;
-  n.smtp = { host: str(b.smtp?.host, 150), port: parseInt(b.smtp?.port) || 465, user: str(b.smtp?.user, 150), to: str(b.smtp?.to, 150), pass: b.smtp?.pass ? String(b.smtp.pass).slice(0, 300) : s.smtp.pass }; if (!n.smtp.host) n.smtp.pass = '';
-  n.wa = { phone_id: str(b.wa?.phone_id, 30).replace(/\s/g, ''), to: str(b.wa?.to, 30), template: str(b.wa?.template, 100) || 'yeni_sifaris', lang: str(b.wa?.lang, 10) || 'az', token: b.wa?.token ? String(b.wa.token).replace(/\s/g, '').slice(0, 1000) : s.wa.token }; if (!n.wa.phone_id) n.wa.token = '';
-  if (n.wa.phone_id && !/^\d{5,25}$/.test(n.wa.phone_id)) bad.push('Phone number ID yalnız rəqəmlərdən ibarətdir, telefon nömrəsi deyil');
-  if (n.wa.to && (digits(n.wa.to).length < 9 || digits(n.wa.to).length > 15)) bad.push('Sifarişlərin gələcəyi WhatsApp nömrəsini yoxlayın');
-  if (!/^[a-z0-9_]+$/.test(n.wa.template)) bad.push('Şablonun adında yalnız kiçik latın hərfi, rəqəm və _ ola bilər');
-  if (!/^[a-z]{2,3}(_[A-Z]{2})?$/.test(n.wa.lang)) bad.push('Şablonun dil kodunu yoxlayın, məsələn: az');
-  if (/[^\x21-\x7e]/.test(n.wa.token)) bad.push('WhatsApp tokenini yoxlayın');
+  n.smtp = smtpOf(b, s, bad); if (!n.smtp.host) n.smtp.pass = ''; n.wa = waOf(b, s, bad); if (!n.wa.phone_id) n.wa.token = '';
   n.seo = Object.fromEntries(Object.keys(SEO).map(k => [k, { title: i18(b.seo?.[k]?.title, 120), desc: i18(b.seo?.[k]?.desc, 300) }]));
   if (bad.length) { Object.assign(res.locals.s, n); return setPage(res.status(422), bad.join('. ') + '. Dəyişikliklər saxlanılmadı.'); }
   tx(() => { for (const k in n) setSetting(k, n[k]); }); res.redirect(303, '/admin/parametrler?ok=saved');
 });
-r.post('/whatsapp-sinaq', boss, async (req, res) => { const { s } = res.locals; if (!waReady(s)) return setPage(res.status(422), 'Əvvəlcə Phone number ID, token və nömrəni yazıb yadda saxlayın.'); try { await waSend(s, ['0', 'Sınaq mesajı', s.phone || s.whatsapp || s.wa.to, 'WhatsApp bildirişləri işləyir']); res.redirect(303, '/admin/parametrler?ok=wa'); } catch (e) { setPage(res.status(502), `WhatsApp mesajı göndərilmədi. ${e.message}`); } });
-r.post('/mail-sinaq', boss, async (req, res) => { const { s } = res.locals; if (!orders.smtpReady(s)) return setPage(res.status(422), 'Əvvəlcə mail serverini və sifarişlərin gələcəyi ünvanı yazıb yadda saxlayın.'); try { await orders.transport(s).sendMail({ from: { name: s.brand, address: s.smtp.user.includes('@') ? s.smtp.user : s.email }, to: s.smtp.to || s.email, subject: `${s.brand}: sınaq maili`, text: 'Mail bildirişləri işləyir. Yeni sifarişlər bu ünvana gələcək.' }); res.redirect(303, '/admin/parametrler?ok=mail'); } catch (e) { setPage(res.status(502), `Mail göndərilmədi. Server cavabı: ${e.message}`); } });
+// Sınaq xanalarda hazırda yazılanla göndərilir, yadda saxlanılmış köhnə dəyərlə yox. Heç nə saxlamır
+const trial = fn => async (req, res) => {
+  const b = req.body || {}, saved = settings(), bad = [], s = { ...saved, smtp: smtpOf(b, saved, bad), wa: waOf(b, saved, bad) }; if (typeof b.email === 'string') s.email = str(b.email, 150); if (typeof b.whatsapp === 'string') s.whatsapp = str(b.whatsapp, 30);
+  try { if (bad.length) return res.status(422).json({ error: bad.join('. ') + '.' }); const [code, text] = await fn(s, saved); res.status(code).json(code === 200 ? { ok: true, text } : { error: text }); } catch (e) { res.status(422).json({ error: 'Göndərilmədi. ' + e.message }); }
+};
+const hint = same => same ? '' : ' Yeni sifarişlər də belə gəlsin deyə aşağıda “Yadda saxla” basın.';
+r.post('/whatsapp-sinaq', boss, trial(async (s, old) => {
+  if (!waReady(s)) return [422, 'Phone number ID, token və nömrəni yazın.'];
+  await waSend(s, ['0', 'Sınaq mesajı', s.phone || s.whatsapp || s.wa.to, 'WhatsApp bildirişləri işləyir']);
+  return [200, 'WhatsApp sınaq mesajını qəbul etdi. Alan nömrə: +' + waTo(s) + '.' + hint(['phone_id', 'token', 'template', 'lang'].every(k => s.wa[k] === old.wa[k]) && waTo(s) === waTo(old))];
+}));
+r.post('/mail-sinaq', boss, trial(async (s, old) => {
+  if (!orders.smtpReady(s)) return [422, 'Mail serverini və sifarişlərin gələcəyi ünvanı yazın.']; const to = s.smtp.to || s.email; if (!MAIL.test(to)) return [422, 'Mail ünvanını yoxlayın.'];
+  await orders.transport(s).sendMail({ from: { name: s.brand, address: s.smtp.user.includes('@') ? s.smtp.user : s.email }, to, subject: s.brand + ': sınaq maili', text: 'Mail bildirişləri işləyir. Yeni sifarişlər bu ünvana gələcək.' });
+  return [200, 'Sınaq maili ' + to + ' ünvanına göndərildi. Bir neçə dəqiqəyə gəlməsə, Spam qovluğuna baxın.' + hint(['host', 'port', 'user', 'pass'].every(k => String(s.smtp[k]) === String(old.smtp[k])) && to === (old.smtp.to || old.email))];
+}));
 
 /* ---- istifadəçilər və ehtiyat nüsxə ---- */
 const users = (res, err = '') => res.render('admin/users', { nav: 'users', list: q('SELECT id, name, login, role, created FROM users ORDER BY id').all(), err });

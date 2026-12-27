@@ -56,3 +56,10 @@ const mf = $('#mf');
 if (mf) { const fit = () => { const d = mf.contentDocument; if (d?.body) mf.style.height = Math.max(120, d.documentElement.offsetHeight + 40) + 'px'; }; const go = () => { fit(); if (mf.contentDocument?.body) new ResizeObserver(fit).observe(mf.contentDocument.body); }; mf.addEventListener('load', go); if (mf.contentDocument?.readyState === 'complete') go(); addEventListener('resize', fit); }
 const mn = $('#mn');
 if (mn) { let was = null; const look = async () => { if (document.hidden) return; try { const r = await fetch('/admin/poct/say.json', { headers: { Accept: 'application/json' } }); if (!r.ok) return; const { n } = await r.json(); mn.textContent = n; mn.hidden = !n; if (was !== null && n > was) toast('Yeni məktub gəldi.'); was = n; } catch { /* növbəti dəfə yenidən yoxlanılır */ } }; look(); setInterval(look, 60e3); }
+
+/* sınaq mesajı: xanalarda hazırda yazılanla göndərilir, səhifə dəyişmir */
+$$('[data-try]').forEach(b => b.onclick = async () => {
+  const m = b.nextElementSibling, d = new URLSearchParams([...new FormData(b.form)].filter(([k, v]) => /^(smtp|wa)\[|^(email|whatsapp)$/.test(k) && typeof v === 'string')); b.disabled = true; m.hidden = false; m.className = 'trym note'; m.textContent = 'Göndərilir...';
+  try { const r = await fetch(b.dataset.try, { method: 'POST', headers: { Accept: 'application/json' }, body: d }), j = await r.json().catch(() => ({})); m.className = 'trym ' + (r.ok ? 'ok' : 'bad'); m.textContent = r.ok ? j.text : j.error || 'Göndərilmədi. Səhifəni yeniləyib yenidən yoxlayın.'; } catch { m.className = 'trym bad'; m.textContent = 'İnternet bağlantısı kəsildi. Yenidən yoxlayın.'; }
+  b.disabled = false;
+});
